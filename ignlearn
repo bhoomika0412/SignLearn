@@ -1,0 +1,15 @@
+[1mdiff --git a/client/vercel.json b/client/vercel.json[m
+[1mindex 9a45c90..998278c 100644[m
+[1m--- a/client/vercel.json[m
+[1m+++ b/client/vercel.json[m
+[36m@@ -1 +1,8 @@[m
+[31m-{ "rewrites": [{ "source": "/(.*)", "destination": "/" }] }[m
+[32m+[m[32m{[m
+[32m+[m[32m    "rewrites": [[m
+[32m+[m[32m        {[m
+[32m+[m[32m            "source": "/(.*)",[m
+[32m+[m[32m            "destination": "/"[m
+[32m+[m[32m        }[m
+[32m+[m[32m    ][m
+[32m+[m[32m}[m
+\ No newline at end of file[m
