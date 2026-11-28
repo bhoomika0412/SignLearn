@@ -2,8 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import axios from "axios";
 import { connectSocket, disconnectSocket } from "../socket";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
-const Ctx = createContext(null);
+const API = import.meta.env.VITE_SERVER_URL || "http://localhost:5000";
 export const useAuth = () => useContext(Ctx);
 
 const setHeader = (token) => {

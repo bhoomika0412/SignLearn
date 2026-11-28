@@ -9,7 +9,14 @@ const { router: authRouter, socketAuth } = require("./auth");
 const lectures = require("./routes/lectures");
 
 const app = express();
-app.use(cors({ origin: process.env.CLIENT_URL || "*" }));
+
+// CLIENT_URL can hold one or more addresses separated by commas, e.g.
+// https://client-zeta-ashy-67.vercel.app,http://localhost:5173
+const origins = process.env.CLIENT_URL
+    ? process.env.CLIENT_URL.split(",").map((s) => s.trim().replace(/\/$/, ""))
+    : "*";
+
+app.use(cors({ origin: origins }));
 app.use(express.json());
 
 app.get("/health", (req, res) => res.json({ ok: true }));
@@ -23,7 +30,7 @@ app.get("/revise/:name", (req, res) => {
 
 const server = http.createServer(app);
 const io = new Server(server, {
-    cors: { origin: process.env.CLIENT_URL || "*" },
+    cors: { origin: origins },
 });
 
 io.use(socketAuth); // reject sockets without a valid token
