@@ -22,12 +22,15 @@ const upload = multer({
     limits: { fileSize: 1024 * 1024 * 1024 }, // 1 GB per lecture
 });
 
+// must match the secret used in auth.js
+const secret = () => process.env.JWT_SECRET || "dev-secret-change-me";
+
 // token comes from the Authorization header, or ?token= (the <video> tag can't send headers)
 function auth(req, res, next) {
     const header = req.headers.authorization || "";
     const token = header.startsWith("Bearer ") ? header.slice(7) : req.query.token;
     try {
-        req.user = jwt.verify(token, process.env.JWT_SECRET); // <- change JWT_SECRET if your .env uses another name
+        req.user = jwt.verify(token, secret());
         next();
     } catch {
         res.status(401).json({ error: "Please log in again" });
@@ -66,7 +69,6 @@ router.post("/", auth, teacherOnly, upload.single("video"), async (req, res) => 
     }
 });
 
-// list (newest first, without the transcript)
 // list (newest first, without the transcript)
 router.get("/", auth, async (req, res) => {
     try {
