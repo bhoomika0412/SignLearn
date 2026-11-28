@@ -1,48 +1,54 @@
-const mongoose = require("mongoose");
-const Confusion = require("../models/Confusion");
-const store = require("../utils/memoryStore");
+// Teacher <-> student real-time messages, one Socket.io room per class.
 
-module.exports = function classroom(io) {
+const revise = new Map(); // student name -> [{ sentence, time }]
+
+function classroom(io) {
     io.on("connection", (socket) => {
-        // set by socketAuth from the login token, so it can't be faked by the client
-        const user = socket.data.user; // { id, role, name }
+        const user = socket.user || {}; // set by socketAuth
 
-        socket.on("join", ({ room }) => {
+        // a teacher or student enters a class room
+        socket.on("join", ({ room, role, name } = {}) => {
             if (!room) return;
+            if (socket.data.room && socket.data.room !== room) socket.leave(socket.data.room);
             socket.join(room);
             socket.data.room = room;
-            console.log(`${user.role} ${user.name} joined ${room}`);
+            socket.data.name = user.name || name || "Student";
+            socket.data.role = user.role || role || "student";
+            console.log(`join: ${socket.data.name} (${socket.data.role}) -> ${room}`);
         });
 
-        // only teachers can broadcast sentences, and only to the room they joined
-        socket.on("sentence", ({ text }) => {
-            if (user.role !== "teacher") return;
-            const room = socket.data.room;
-            if (!room || !text) return;
-            socket.to(room).emit("sentence", { text, time: new Date().toISOString() });
+        // teacher sends a sentence to everyone in the room
+        socket.on("sentence", ({ room, text } = {}) => {
+            const target = room || socket.data.room;
+            if (!target || !text || !String(text).trim()) return;
+            if (socket.data.role === "student") return; // students can't teach
+            console.log(`sentence -> ${target}: ${text}`);
+            io.to(target).emit("sentence", { text: String(text).trim() });
         });
 
-        // only students can flag confusion, using their login name
-        socket.on("confusion", async ({ sentence, time }) => {
-            console.log("confusion received from", user.role, user.name, "room:", socket.data.room);
-            if (user.role !== "student") return;
-            const room = socket.data.room;
-            if (!room) return;
+        // student tapped "Didn't understand"
+        socket.on("confusion", ({ room, student, sentence, time } = {}) => {
+            const target = room || socket.data.room;
+            const name = student || socket.data.name;
+            if (!target || !sentence) return;
+            const list = revise.get(name) || [];
+            list.unshift({ sentence, time });
+            revise.set(name, list.slice(0, 100));
+            io.to(target).emit("alert", { student: name, sentence, time });
+        });
 
-            const alert = { room, student: user.name, sentence, time };
-
-            // alert the teacher right away
-            socket.to(room).emit("alert", alert);
-            console.log("alert sent to room", room);
-
-            // save it for the student's Revise list
-            try {
-                if (mongoose.connection.readyState === 1) {
-                    await Confusion.create(alert);
-                }
-            } catch (err) {
-                console.error("Could not save confusion:", err.message);
-            }
+        // student asked a question
+        socket.on("doubt", ({ room, text } = {}) => {
+            const target = room || socket.data.room;
+            if (!target || !text || !String(text).trim()) return;
+            io.to(target).emit("doubt", {
+                student: socket.data.name,
+                text: String(text).trim(),
+                time: new Date().toLocaleTimeString(),
+            });
         });
     });
-};
+}
+
+classroom.revise = revise;
+module.exports = classroom;

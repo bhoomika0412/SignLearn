@@ -1,14 +1,16 @@
 ﻿import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import { socket } from "../socket";
 import LiveCaption from "../components/LiveCaption";
 import ConfusionButton from "../components/ConfusionButton";
+import DoubtBox from "../components/DoubtBox";
 import SignPlayer from "../components/SignPlayer";
 import KeywordCard from "../components/KeywordCard";
 import ReviseList from "../components/ReviseList";
 import { textToSign, extractKeywords } from "../utils/textToSign";
 import { getRevise } from "../utils/api";
 import { useAuth } from "../context/AuthContext";
+import "./Student.css";
 
 export default function StudentPage() {
     const [params] = useSearchParams();
@@ -47,58 +49,66 @@ export default function StudentPage() {
         setTimeout(loadRevise, 700);
     };
 
+    const askDoubt = (text) => socket.emit("doubt", { text });
+
     return (
-        <>
-            <header className="topbar">
-                <div className="brand">🤟 SignLearn</div>
-                <div className="topbar-right">
-                    <span className="pill">Room {room}</span>
-                    <span className="who">{name}</span>
-                    <button className="btn-ghost" onClick={logout}>Log out</button>
+        <div className="stu-page">
+            <header className="stu-head">
+                <h1>Hi, {name} 👋</h1>
+                <div className="stu-head-right">
+                    <span className="stu-pill">Room {room}</span>
+                    <Link className="stu-logout" to="/lectures" style={{ textDecoration: "none" }}>
+                        📚 Lectures
+                    </Link>
+                    <button className="stu-logout" onClick={logout}>Log out</button>
                 </div>
             </header>
 
-            <main className="container">
-                <div className="segmented tabs">
-                    <button
-                        className={tab === "live" ? "active" : ""}
-                        onClick={() => setTab("live")}
-                    >
-                        Live class
-                    </button>
-                    <button
-                        className={tab === "revise" ? "active" : ""}
-                        onClick={() => {
-                            setTab("revise");
-                            loadRevise();
-                        }}
-                    >
-                        Revise ({revise.length})
-                    </button>
-                </div>
+            <div className="stu-tabs">
+                <button className={tab === "live" ? "on" : ""} onClick={() => setTab("live")}>
+                    Live class
+                </button>
+                <button
+                    className={tab === "revise" ? "on" : ""}
+                    onClick={() => {
+                        setTab("revise");
+                        loadRevise();
+                    }}
+                >
+                    Revise
+                    <span className="stu-badge">{revise.length}</span>
+                </button>
+            </div>
 
-                {tab === "live" ? (
-                    <div className="live-grid">
-                        <section className="card">
-                            <LiveCaption text={sentence} />
-                            <ConfusionButton disabled={!sentence} onClick={missed} />
-                            <h3 className="section-title">Key words</h3>
-                            <div className="chips">
+            {tab === "live" ? (
+                <div className="stu-grid">
+                    <section className="stu-card">
+                        <LiveCaption text={sentence} />
+                        <ConfusionButton disabled={!sentence} onClick={missed} />
+
+                        <DoubtBox onSend={askDoubt} />
+
+                        <h3 className="stu-label">Key words</h3>
+                        {keywords.length === 0 ? (
+                            <p className="stu-empty">Key words from the lesson will appear here.</p>
+                        ) : (
+                            <div className="stu-keys">
                                 {keywords.map((k) => (
                                     <KeywordCard key={k.word} entry={k} />
                                 ))}
                             </div>
-                        </section>
-                        <section className="card">
-                            <SignPlayer tokens={tokens} />
-                        </section>
-                    </div>
-                ) : (
-                    <section className="card">
-                        <ReviseList items={revise} />
+                        )}
                     </section>
-                )}
-            </main>
-        </>
+
+                    <aside className="stu-side">
+                        <SignPlayer tokens={tokens} />
+                    </aside>
+                </div>
+            ) : (
+                <section className="stu-card">
+                    <ReviseList items={revise} />
+                </section>
+            )}
+        </div>
     );
 }

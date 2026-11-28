@@ -4,6 +4,7 @@ import Login from "./pages/Login";
 import TeacherPage from "./pages/TeacherPage";
 import StudentPage from "./pages/StudentPage";
 import RecordPage from "./pages/RecordPage";
+import Lectures from "./pages/Lectures";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
@@ -47,6 +48,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <RecordPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/lectures"
+            element={
+              <ProtectedRoute>
+                <Lectures />
               </ProtectedRoute>
             }
           />

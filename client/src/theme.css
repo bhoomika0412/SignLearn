@@ -1,0 +1,30 @@
+/* nav links */
+a[href="/login"],
+a[href="/teacher"],
+a[href="/student"],
+a[href="/record"],
+a[href="/"],
+a[href="/"] * {
+    color: #5b3fd6 !important;
+}
+
+/* logo tile: first child inside the brand link */
+a[href="/"]> :first-child {
+    background: linear-gradient(145deg, #3b5bdb 0%, #5b3fd6 55%, #7c3aed 100%) !important;
+}
+
+/* active link pill (the highlighted "Student" tab) */
+a[href="/login"].active,
+a[href="/teacher"].active,
+a[href="/student"].active,
+a[href="/record"].active,
+a[href][aria-current="page"] {
+    background: #f0ebff !important;
+    color: #5b3fd6 !important;
+}
+
+/* line under the nav bar */
+header:has(a[href="/login"]),
+nav:has(a[href="/login"]) {
+    border-bottom-color: #d9ceff !important;
+}

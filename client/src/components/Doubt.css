@@ -1,0 +1,120 @@
+/* ---------- student: ask a doubt ---------- */
+.doubt-box {
+  border: 1.5px solid #e4dcff;
+  background: #faf8ff;
+  border-radius: 18px;
+  padding: 18px;
+}
+.doubt-box h3 { margin: 0 0 4px; font-size: 20px; color: #0f172a; }
+.doubt-hint { margin: 0 0 12px; color: #64748b; font-size: 16px; }
+
+.doubt-row { display: flex; gap: 10px; align-items: stretch; }
+.doubt-text {
+  flex: 1;
+  font: inherit;
+  font-size: 18px;
+  min-height: 84px;
+  resize: vertical;
+  padding: 12px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  color: #0f172a;
+}
+.doubt-text:focus {
+  outline: none;
+  border-color: #5b3fd6;
+  box-shadow: 0 0 0 4px #e4dcff;
+}
+
+.doubt-mic {
+  flex: none;
+  width: 84px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  border: 1.5px solid #cbd5e1;
+  font: inherit;
+  font-size: 30px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+}
+.doubt-mic small { font-size: 13px; font-weight: 700; color: #64748b; }
+.doubt-mic:hover { background: #f0ebff; }
+.doubt-mic.on {
+  background: #dc2626;
+  border-color: #dc2626;
+  animation: doubt-pulse 1.2s infinite;
+}
+.doubt-mic.on small { color: #fff; }
+@keyframes doubt-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+  70%  { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+
+.doubt-meter {
+  height: 8px;
+  border-radius: 6px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.doubt-meter > div { height: 100%; background: #22c55e; transition: width 80ms; }
+
+.doubt-interim { min-height: 24px; margin: 8px 0 0; color: #64748b; font-style: italic; }
+.doubt-err { margin: 8px 0 0; color: #b91c1c; font-weight: 700; }
+
+.doubt-actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.doubt-send {
+  font: inherit;
+  font-weight: 700;
+  font-size: 18px;
+  padding: 12px 26px;
+  border: 0;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #5b3fd6, #7c3aed);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(91, 63, 214, 0.3);
+}
+.doubt-send:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.doubt-ok { color: #166534; font-weight: 700; }
+
+/* ---------- teacher: incoming questions ---------- */
+.doubt-list { display: grid; gap: 12px; }
+.doubt-item {
+  background: #f5f3ff;
+  border: 2px solid #7c3aed;
+  border-radius: 14px;
+  padding: 14px 16px;
+  color: #0f172a;
+}
+.doubt-item-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 700;
+}
+.doubt-item-head span:last-child { color: #6d28d9; font-weight: 400; }
+.doubt-item p { margin: 8px 0 10px; font-size: 20px; }
+.doubt-done {
+  font: inherit;
+  font-size: 15px;
+  padding: 6px 14px;
+  border: 1.5px solid #7c3aed;
+  background: #fff;
+  color: #5b3fd6;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.doubt-done:hover { background: #ede9fe; }
+.doubt-empty { color: #64748b; margin: 0; }
+
+@media (max-width: 520px) {
+  .doubt-row { flex-direction: column; }
+  .doubt-mic { width: 100%; grid-auto-flow: column; justify-content: center; gap: 10px; }
+}
