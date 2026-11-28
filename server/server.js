@@ -5,18 +5,21 @@ const cors = require("cors");
 const { Server } = require("socket.io");
 const connectDB = require("./config/db");
 const classroom = require("./sockets/classroom");
+const { router: authRouter, socketAuth } = require("./auth");
 
 const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL || "*" }));
 app.use(express.json());
 
 app.get("/health", (req, res) => res.json({ ok: true }));
+app.use("/api/auth", authRouter);
 
 const server = http.createServer(app);
 const io = new Server(server, {
-  cors: { origin: process.env.CLIENT_URL || "*" },
+    cors: { origin: process.env.CLIENT_URL || "*" },
 });
 
+io.use(socketAuth); // reject sockets without a valid token
 classroom(io);
 connectDB();
 

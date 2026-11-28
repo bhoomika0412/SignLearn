@@ -4,7 +4,9 @@ import { socket } from "../socket";
 import useSpeech from "../hooks/useSpeech";
 import MicButton from "../components/MicButton";
 import AlertPanel from "../components/AlertPanel";
+import AlphabetChart from "../components/AlphabetChart";
 import { demoLesson } from "../data/demoLesson";
+import { useAuth } from "../context/AuthContext";
 
 function statusText({ status, speaking, level }) {
     if (status === "starting") return "Asking for the microphone... click Allow";
@@ -19,13 +21,13 @@ function MicMeter({ level, active }) {
     return (
         <div
             style={{
-                width: 280,
-                height: 16,
-                background: "#374151",
+                width: "100%",
+                height: 14,
+                background: "#e2e8f0",
                 borderRadius: 8,
                 overflow: "hidden",
-                margin: "14px 0",
-                opacity: active ? 1 : 0.4,
+                margin: "14px 0 8px",
+                opacity: active ? 1 : 0.5,
             }}
         >
             <div
@@ -43,6 +45,7 @@ function MicMeter({ level, active }) {
 export default function TeacherPage() {
     const [params] = useSearchParams();
     const room = params.get("room") || "SCI8";
+    const { user, logout } = useAuth();
 
     const [sent, setSent] = useState([]);
     const [typed, setTyped] = useState("");
@@ -61,7 +64,7 @@ export default function TeacherPage() {
     const mic = useSpeech({ onFinal: send, lang });
 
     useEffect(() => {
-        const join = () => socket.emit("join", { room, role: "teacher", name: "Teacher" });
+        const join = () => socket.emit("join", { room, role: "teacher", name: user.name });
         const onAlert = (a) => setAlerts((prev) => [a, ...prev]);
         join();
         socket.on("connect", join); // re-join if the server restarts
@@ -73,75 +76,109 @@ export default function TeacherPage() {
     }, [room]);
 
     return (
-        <div style={{ padding: 24, maxWidth: 900, margin: "0 auto" }}>
-            <h1>Teacher · Room {room}</h1>
+        <>
+            <header className="topbar">
+                <div className="brand">🤟 SignLearn</div>
+                <div className="topbar-right">
+                    <span className="pill">Room {room}</span>
+                    <span className="who">{user.name}</span>
+                    <button className="btn-ghost" onClick={logout}>Log out</button>
+                </div>
+            </header>
 
-            <MicButton
-                supported={mic.supported}
-                listening={mic.listening}
-                onStart={mic.start}
-                onStop={mic.stop}
-            />
+            <main className="container">
+                <div className="live-grid">
+                    {/* LEFT: speaking controls */}
+                    <section className="card">
+                        <h2>Teach</h2>
+                        <p className="muted">Speak, type, or tap a demo sentence. Students see it live.</p>
 
-            <div style={{ margin: "12px 0" }}>
-                <label>
-                    Speech language:{" "}
-                    <select
-                        value={lang}
-                        onChange={(e) => setLang(e.target.value)}
-                        disabled={mic.listening}
-                        style={{ fontSize: 16, padding: 4 }}
-                    >
-                        <option value="en-IN">English (India)</option>
-                        <option value="en-US">English (US)</option>
-                    </select>
-                </label>
-            </div>
+                        <MicButton
+                            supported={mic.supported}
+                            listening={mic.listening}
+                            onStart={mic.start}
+                            onStop={mic.stop}
+                        />
 
-            <MicMeter level={mic.level} active={mic.listening} />
-            <p style={{ fontSize: 20, margin: "4px 0" }}>{statusText(mic)}</p>
+                        <MicMeter level={mic.level} active={mic.listening} />
+                        <p style={{ fontSize: 18, margin: "4px 0", fontWeight: 700 }}>{statusText(mic)}</p>
 
-            {mic.error && <p style={{ color: "#f87171", fontSize: 18 }}>{mic.error}</p>}
-            {mic.lastCode && (
-                <small style={{ color: "#9ca3af" }}>Last speech status: {mic.lastCode}</small>
-            )}
+                        {mic.error && <div className="alert">{mic.error}</div>}
+                        {mic.lastCode && (
+                            <small className="muted">Last speech status: {mic.lastCode}</small>
+                        )}
 
-            <p style={{ fontSize: 28, minHeight: 40, color: "#9ca3af" }}>{mic.interim}</p>
+                        <p style={{ fontSize: 24, minHeight: 36, color: "#64748b" }}>{mic.interim}</p>
 
-            <h3>Type instead</h3>
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    send(typed);
-                    setTyped("");
-                }}
-            >
-                <input
-                    value={typed}
-                    onChange={(e) => setTyped(e.target.value)}
-                    placeholder="Type a sentence and press Enter"
-                    style={{ width: "70%", padding: 10, fontSize: 18 }}
-                />
-                <button style={{ padding: 10, fontSize: 18 }}>Send</button>
-            </form>
+                        <div className="field">
+                            <label htmlFor="lang">Speech language</label>
+                            <select
+                                id="lang"
+                                value={lang}
+                                onChange={(e) => setLang(e.target.value)}
+                                disabled={mic.listening}
+                                style={{ font: "inherit", padding: 12, borderRadius: 12, border: "1.5px solid #e2e8f0" }}
+                            >
+                                <option value="en-IN">English (India)</option>
+                                <option value="en-US">English (US)</option>
+                            </select>
+                        </div>
 
-            <h3>Demo lesson (fallback if the mic fails)</h3>
-            {demoLesson.map((s, i) => (
-                <button
-                    key={i}
-                    onClick={() => send(s)}
-                    style={{ display: "block", margin: "6px 0", padding: 8 }}
-                >
-                    {s}
-                </button>
-            ))}
+                        <h3 className="section-title">Type instead</h3>
+                        <form
+                            style={{ display: "flex", gap: 8 }}
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                send(typed);
+                                setTyped("");
+                            }}
+                        >
+                            <div className="field" style={{ flex: 1, marginTop: 0 }}>
+                                <input
+                                    value={typed}
+                                    onChange={(e) => setTyped(e.target.value)}
+                                    placeholder="Type a sentence and press Enter"
+                                />
+                            </div>
+                            <button className="btn-primary">Send</button>
+                        </form>
 
-            <h3>Sent</h3>
-            {sent.map((s, i) => (
-                <p key={i}>{s}</p>
-            ))}
+                        <h3 className="section-title">Demo lesson (if the mic fails)</h3>
+                        <div style={{ display: "grid", gap: 8 }}>
+                            {demoLesson.map((s, i) => (
+                                <button key={i} onClick={() => send(s)} style={{ textAlign: "left" }}>
+                                    {s}
+                                </button>
+                            ))}
+                        </div>
+                    </section>
 
-            <AlertPanel alerts={alerts} />
-        </div>
+                    {/* RIGHT: alerts + history */}
+                    <div style={{ display: "grid", gap: 24 }}>
+                        <section className="card">
+                            <h2>
+                                Alerts{" "}
+                                {alerts.length > 0 && <span className="pill">{alerts.length}</span>}
+                            </h2>
+                            <AlertPanel alerts={alerts} />
+                        </section>
+
+                        <section className="card">
+                            <h2>Sent</h2>
+                            {sent.length === 0 && <p className="muted">Nothing sent yet.</p>}
+                            {sent.map((s, i) => (
+                                <p key={i} style={{ borderBottom: "1px solid #e2e8f0", paddingBottom: 8 }}>
+                                    {s}
+                                </p>
+                            ))}
+                        </section>
+                    </div>
+                </div>
+
+                <section className="card" style={{ marginTop: 24 }}>
+                    <AlphabetChart />
+                </section>
+            </main>
+        </>
     );
 }

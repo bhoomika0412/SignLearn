@@ -1,112 +1,106 @@
 import { useEffect, useState } from "react";
 import FingerSpell from "./FingerSpell";
 
-const PLACEHOLDER_MS = 1200;
+const PICTURE_MS = 2000;
 
-export default function SignPlayer({ tokens }) {
-  const [i, setI] = useState(0);
-  const [clipFailed, setClipFailed] = useState(false);
-  const [imgFailed, setImgFailed] = useState(false);
+export default function SignPlayer({ tokens = [] }) {
+    const [idx, setIdx] = useState(0);
+    const [round, setRound] = useState(0); // bumps on "Replay" to restart cleanly
 
-  // restart whenever a new sentence arrives
-  useEffect(() => {
-    setI(0);
-    setClipFailed(false);
-    setImgFailed(false);
-  }, [tokens]);
+    // a new sentence starts again from the first word
+    useEffect(() => {
+        setIdx(0);
+        setRound(0);
+    }, [tokens]);
 
-  const token = tokens[i];
+    const done = tokens.length > 0 && idx >= tokens.length;
+    const cur = tokens[idx];
+    const next = () => setIdx((i) => i + 1);
 
-  const next = () => {
-    setClipFailed(false);
-    setImgFailed(false);
-    setI((p) => p + 1);
-  };
+    // pictures have no end event, so advance on a timer
+    const isPicture = cur?.type === "sign" && !cur.entry.clip && cur.entry.image;
+    useEffect(() => {
+        if (!isPicture) return;
+        const t = setTimeout(next, PICTURE_MS);
+        return () => clearTimeout(t);
+    }, [idx, round, isPicture]);
 
-  // signs without a working clip show an image or the word, then move on
-  useEffect(() => {
-    if (!token || token.type !== "sign") return;
-    if (token.entry.clip && !clipFailed) return;
-    const t = setTimeout(next, PLACEHOLDER_MS);
-    return () => clearTimeout(t);
-  }, [i, token, clipFailed]);
+    if (!tokens.length) {
+        return (
+            <div style={panel}>
+                <p style={{ fontSize: 28, color: "#9ca3af" }}>Waiting for the teacher...</p>
+            </div>
+        );
+    }
 
-  const box = {
+    return (
+        <div style={panel}>
+            {/* word strip: current word highlighted */}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center", marginBottom: 16 }}>
+                {tokens.map((t, i) => (
+                    <span
+                        key={i}
+                        style={{
+                            fontSize: 24,
+                            fontWeight: i === idx ? 800 : 500,
+                            color: i === idx ? "#fbbf24" : i < idx ? "#4ade80" : "#6b7280",
+                        }}
+                    >
+                        {t.word}
+                    </span>
+                ))}
+            </div>
+
+            <div style={{ minHeight: 340, display: "grid", placeItems: "center", width: "100%" }}>
+                {done ? (
+                    <button
+                        onClick={() => {
+                            setIdx(0);
+                            setRound((r) => r + 1);
+                        }}
+                        style={{ fontSize: 24, padding: "14px 28px", borderRadius: 12, border: "none", cursor: "pointer" }}
+                    >
+                        ↻ Replay
+                    </button>
+                ) : cur.type === "spell" ? (
+                    <FingerSpell key={`${round}-${idx}`} word={cur.word} onDone={next} />
+                ) : cur.entry.clip ? (
+                    <div style={{ textAlign: "center" }}>
+                        <video
+                            key={`${round}-${idx}`}
+                            src={`/signs/clips/${cur.entry.clip}`}
+                            autoPlay
+                            muted
+                            playsInline
+                            onEnded={next}
+                            onError={next}
+                            style={{ width: 380, maxWidth: "100%", borderRadius: 12, background: "#000" }}
+                        />
+                        <div style={{ fontSize: 36, fontWeight: 800, marginTop: 10 }}>{cur.word}</div>
+                    </div>
+                ) : (
+                    <div style={{ textAlign: "center" }}>
+                        <img
+                            src={`/signs/images/${cur.entry.image}`}
+                            alt={cur.word}
+                            style={{ width: 340, maxWidth: "100%", borderRadius: 12 }}
+                        />
+                        <div style={{ fontSize: 36, fontWeight: 800, marginTop: 10 }}>{cur.word}</div>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
+const panel = {
     background: "#111827",
-    color: "white",
-    borderRadius: 12,
-    padding: 24,
-    minHeight: 320,
+    borderRadius: 16,
+    padding: 20,
+    textAlign: "center",
+    minHeight: 460,
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-  };
-
-  if (tokens.length === 0) {
-    return <div style={box}>Sign panel</div>;
-  }
-
-  if (!token) {
-    return (
-      <div style={box}>
-        <p style={{ fontSize: 24 }}>✓ Done</p>
-        <button onClick={() => setI(0)} style={{ fontSize: 20, padding: "8px 20px" }}>
-          ↻ Replay
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <div style={box}>
-        {token.type === "spell" ? (
-          <FingerSpell key={i} letters={token.letters} onDone={next} />
-        ) : token.entry.clip && !clipFailed ? (
-          <video
-            key={i}
-            src={`/signs/clips/${token.entry.clip}`}
-            autoPlay
-            muted
-            playsInline
-            style={{ maxHeight: 260, maxWidth: "100%" }}
-            onEnded={next}
-            onError={() => setClipFailed(true)}
-          />
-        ) : (
-          <div style={{ textAlign: "center" }}>
-            {token.entry.image && !imgFailed ? (
-              <img
-                src={`/signs/images/${token.entry.image}`}
-                alt={token.word}
-                style={{ height: 200 }}
-                onError={() => setImgFailed(true)}
-              />
-            ) : (
-              <div style={{ fontSize: 80 }}>🤟</div>
-            )}
-          </div>
-        )}
-        <p style={{ fontSize: 32, fontWeight: 700, marginTop: 12 }}>{token.word}</p>
-      </div>
-
-      <p style={{ fontSize: 22, marginTop: 12 }}>
-        {tokens.map((t, idx) => (
-          <span
-            key={idx}
-            style={{
-              marginRight: 10,
-              padding: "2px 8px",
-              borderRadius: 6,
-              background: idx === i ? "#fde047" : "transparent",
-              color: idx === i ? "#111827" : "inherit",
-            }}
-          >
-            {t.word}
-          </span>
-        ))}
-      </p>
-    </div>
-  );
-}
+};

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { socket } from "../socket";
 import LiveCaption from "../components/LiveCaption";
@@ -8,23 +8,13 @@ import KeywordCard from "../components/KeywordCard";
 import ReviseList from "../components/ReviseList";
 import { textToSign, extractKeywords } from "../utils/textToSign";
 import { getRevise } from "../utils/api";
-
-const tabStyle = (active) => ({
-    fontSize: 22,
-    padding: "10px 24px",
-    borderRadius: 999,
-    border: "none",
-    marginRight: 8,
-    cursor: "pointer",
-    background: active ? "#111827" : "#e5e7eb",
-    color: active ? "#fde047" : "#111827",
-});
+import { useAuth } from "../context/AuthContext";
 
 export default function StudentPage() {
     const [params] = useSearchParams();
     const room = params.get("room") || "SCI8";
-    const name = params.get("name") || "Arjun";
-
+    const { user, logout } = useAuth();
+    const name = user.name;
     const [tab, setTab] = useState("live");
     const [sentence, setSentence] = useState("");
     const [revise, setRevise] = useState([]);
@@ -35,7 +25,7 @@ export default function StudentPage() {
     const loadRevise = () =>
         getRevise(name)
             .then(setRevise)
-            .catch(() => { }); // never break the page if the server is slow
+            .catch(() => { });
 
     useEffect(() => {
         const join = () => socket.emit("join", { room, role: "student", name });
@@ -53,47 +43,62 @@ export default function StudentPage() {
     const missed = () => {
         const time = new Date().toLocaleTimeString();
         socket.emit("confusion", { room, student: name, sentence, time });
-        // show it immediately, then confirm from the server
         setRevise((prev) => [{ sentence, time }, ...prev]);
         setTimeout(loadRevise, 700);
     };
 
     return (
-        <div style={{ padding: 24, maxWidth: 1200, margin: "0 auto" }}>
-            <h1>Student · Room {room}</h1>
-
-            <div style={{ marginBottom: 16 }}>
-                <button style={tabStyle(tab === "live")} onClick={() => setTab("live")}>
-                    Live class
-                </button>
-                <button
-                    style={tabStyle(tab === "revise")}
-                    onClick={() => {
-                        setTab("revise");
-                        loadRevise();
-                    }}
-                >
-                    Revise ({revise.length})
-                </button>
-            </div>
-
-            {tab === "live" ? (
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
-                    <div>
-                        <LiveCaption text={sentence} />
-                        <ConfusionButton disabled={!sentence} onClick={missed} />
-                        <h3>Key words</h3>
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-                            {keywords.map((k) => (
-                                <KeywordCard key={k.word} entry={k} />
-                            ))}
-                        </div>
-                    </div>
-                    <SignPlayer tokens={tokens} />
+        <>
+            <header className="topbar">
+                <div className="brand">🤟 SignLearn</div>
+                <div className="topbar-right">
+                    <span className="pill">Room {room}</span>
+                    <span className="who">{name}</span>
+                    <button className="btn-ghost" onClick={logout}>Log out</button>
                 </div>
-            ) : (
-                <ReviseList items={revise} />
-            )}
-        </div>
+            </header>
+
+            <main className="container">
+                <div className="segmented tabs">
+                    <button
+                        className={tab === "live" ? "active" : ""}
+                        onClick={() => setTab("live")}
+                    >
+                        Live class
+                    </button>
+                    <button
+                        className={tab === "revise" ? "active" : ""}
+                        onClick={() => {
+                            setTab("revise");
+                            loadRevise();
+                        }}
+                    >
+                        Revise ({revise.length})
+                    </button>
+                </div>
+
+                {tab === "live" ? (
+                    <div className="live-grid">
+                        <section className="card">
+                            <LiveCaption text={sentence} />
+                            <ConfusionButton disabled={!sentence} onClick={missed} />
+                            <h3 className="section-title">Key words</h3>
+                            <div className="chips">
+                                {keywords.map((k) => (
+                                    <KeywordCard key={k.word} entry={k} />
+                                ))}
+                            </div>
+                        </section>
+                        <section className="card">
+                            <SignPlayer tokens={tokens} />
+                        </section>
+                    </div>
+                ) : (
+                    <section className="card">
+                        <ReviseList items={revise} />
+                    </section>
+                )}
+            </main>
+        </>
     );
 }
