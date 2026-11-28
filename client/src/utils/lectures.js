@@ -1,8 +1,7 @@
 
 import axios from "axios";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
-
+const API = import.meta.env.VITE_SERVER_URL || "http://localhost:5000";
 export const uploadLecture = ({ blob, title, room, duration, lines }, onProgress) => {
     const fd = new FormData();
     fd.append("video", blob, "lecture.webm");
