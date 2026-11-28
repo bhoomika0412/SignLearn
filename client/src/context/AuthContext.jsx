@@ -16,7 +16,7 @@ export function AuthProvider({ children }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
     if (!token) {
       setReady(true);
       return;
@@ -29,14 +29,14 @@ export function AuthProvider({ children }) {
         connectSocket(token);
       })
       .catch(() => {
-        localStorage.removeItem("token");
+        sessionStorage.removeItem("token");
         setHeader(null);
       })
       .finally(() => setReady(true));
   }, []);
 
   const finish = ({ token, user }) => {
-    localStorage.setItem("token", token);
+    sessionStorage.setItem("token", token);
     setHeader(token);
     setUser(user);
     connectSocket(token);
@@ -50,7 +50,7 @@ export function AuthProvider({ children }) {
     finish((await axios.post(`${API}/api/auth/register`, form)).data);
 
   const logout = () => {
-    localStorage.removeItem("token");
+    sessionStorage.removeItem("token");
     setHeader(null);
     disconnectSocket();
     setUser(null);

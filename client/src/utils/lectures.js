@@ -1,7 +1,7 @@
-
 import axios from "axios";
 
 const API = import.meta.env.VITE_SERVER_URL || "http://localhost:5000";
+
 export const uploadLecture = ({ blob, title, room, duration, lines }, onProgress) => {
     const fd = new FormData();
     fd.append("video", blob, "lecture.webm");
@@ -22,4 +22,4 @@ export const getLecture = (id) => axios.get(`${API}/api/lectures/${id}`).then((r
 export const deleteLecture = (id) => axios.delete(`${API}/api/lectures/${id}`);
 
 export const videoUrl = (id) =>
-    `${API}/api/lectures/${id}/video?token=${encodeURIComponent(localStorage.getItem("token") || "")}`;
+    `${API}/api/lectures/${id}/video?token=${encodeURIComponent(sessionStorage.getItem("token") || "")}`;
