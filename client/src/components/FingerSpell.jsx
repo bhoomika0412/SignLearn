@@ -75,7 +75,7 @@ export default function FingerSpell({ word, text, letters, onDone, letterMs = 18
 
             <div style={{ display: "flex", gap: 10, justifyContent: "center", letterSpacing: 6, fontSize: 30 }}>
                 {chars.map((c, k) => (
-                    <span key={k} style={{ color: k === i ? "#fbbf24" : "#6b7280", fontWeight: k === i ? 800 : 400 }}>
+                    <span key={k} style={{ color: k === i ? "#005C55" : "#6b7280", fontWeight: k === i ? 800 : 400 }}>
                         {c.toUpperCase()}
                     </span>
                 ))}

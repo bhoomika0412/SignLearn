@@ -301,3 +301,87 @@
     font-weight: 700;
     margin: 0;
 }
+
+
+/* Hide the duplicate Full screen button rendered inside SignPlayer on the Lectures page */
+.sl-sign-player-wrap button {
+    display: none !important;
+}
+
+/* Keep SignPlayer video/image centered and visible in fullscreen */
+.sl-sign-stage-fs .sl-sign-player-wrap {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sl-sign-stage-fs .sl-sign-player-wrap>div {
+    width: 100%;
+    padding-top: 16px !important;
+    padding-bottom: 16px !important;
+}
+
+.sl-sign-stage-fs .sl-sign-player-wrap video,
+.sl-sign-stage-fs .sl-sign-player-wrap img {
+    max-height: 36vh !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 8px auto !important;
+    display: block !important;
+    object-fit: contain;
+}
+
+/* Hide the duplicate Full screen button inside SignPlayer */
+.sl-sign-player-wrap button {
+    display: none !important;
+}
+
+/* Keep SignPlayer video/image centered and visible in fullscreen */
+.sl-sign-stage-fs .sl-sign-player-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.sl-sign-stage-fs .sl-sign-player-wrap>div {
+    width: 100%;
+    margin: auto 0;
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+}
+
+.sl-sign-stage-fs .sl-sign-player-wrap video,
+.sl-sign-stage-fs .sl-sign-player-wrap img {
+    max-height: 48vh !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 12px auto !important;
+    display: block !important;
+    object-fit: contain;
+}
+
+/* Hide the duplicate Full screen button inside SignPlayer */
+.sl-sign-player-wrap button {
+    display: none !important;
+}
+
+/* Clean full-screen layout matching reference (no border, no scrollbars) */
+.sl-sign-stage-fs .sl-sign-player-wrap>div {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 8px 0 !important;
+    width: 100%;
+}
+
+.sl-sign-stage-fs .sl-sign-player-wrap video,
+.sl-sign-stage-fs .sl-sign-player-wrap img {
+    max-height: 38vh !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 10px auto !important;
+    display: block !important;
+    object-fit: contain;
+}

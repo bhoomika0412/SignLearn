@@ -1,4 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
   --bg: #ffffff;
@@ -908,4 +911,61 @@ button:disabled {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.font-sans a,
+.font-sans a * {
+  color: inherit;
+}
+
+/* Login page: undo old purple link styles */
+body .font-sans a,
+body .font-sans a * {
+  color: #3E4947 !important;
+}
+
+body .font-sans a.shrink-0 * {
+  color: #0B1C30 !important;
+}
+
+body .font-sans a.shrink-0> :first-child {
+  background: #005C55 !important;
+  border-radius: 12px !important;
+}
+
+body .font-sans a.shrink-0> :first-child,
+body .font-sans a.shrink-0> :first-child * {
+  color: #fff !important;
+}
+
+body .font-sans a:not(.shrink-0)> :first-child {
+  background: transparent !important;
+}
+
+
+/* ===== New teal header: beats the old purple rules ===== */
+body #root header:not(.topbar) a[href],
+body #root header:not(.topbar) a[href] * {
+  color: #3E4947 !important;
+}
+
+/* logo tile */
+body #root header:not(.topbar) a[href="/"].shrink-0> :first-child {
+  background: #005C55 !important;
+  border-radius: 12px !important;
+}
+
+body #root header:not(.topbar) a[href="/"].shrink-0> :first-child,
+body #root header:not(.topbar) a[href="/"].shrink-0> :first-child * {
+  color: #fff !important;
+}
+
+/* "SignLearn" text next to the logo */
+body #root header:not(.topbar) a[href="/"].shrink-0> :last-child {
+  color: #0B1C30 !important;
+}
+
+/* "Back to Home": remove the purple block behind the arrow */
+body #root header:not(.topbar) a[href="/"]:not(.shrink-0)> :first-child {
+  background: transparent !important;
 }

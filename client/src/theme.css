@@ -5,12 +5,18 @@ a[href="/student"],
 a[href="/record"],
 a[href="/"],
 a[href="/"] * {
-    color: #5b3fd6 !important;
+    color: #0f766e !important;
 }
 
 /* logo tile: first child inside the brand link */
 a[href="/"]> :first-child {
-    background: linear-gradient(145deg, #3b5bdb 0%, #5b3fd6 55%, #7c3aed 100%) !important;
+    background: linear-gradient(145deg, #0f766e 0%, #0e7490 55%, #0369a1 100%) !important;
+}
+
+/* anything inside the logo tile stays white */
+a[href="/"]> :first-child,
+a[href="/"]> :first-child * {
+    color: #ffffff !important;
 }
 
 /* active link pill (the highlighted "Student" tab) */
@@ -19,12 +25,28 @@ a[href="/teacher"].active,
 a[href="/student"].active,
 a[href="/record"].active,
 a[href][aria-current="page"] {
-    background: #f0ebff !important;
-    color: #5b3fd6 !important;
+    background: #ccfbf1 !important;
+    color: #0f766e !important;
+}
+
+/* nav bar links */
+.topbar a,
+.topbar a * {
+    color: #0f766e !important;
+}
+
+.topbar .brand-mark {
+    background: linear-gradient(145deg, #0f766e 0%, #0e7490 55%, #0369a1 100%) !important;
+}
+
+.topbar a.active,
+.topbar a[aria-current="page"] {
+    background: #ccfbf1 !important;
 }
 
 /* line under the nav bar */
-header:has(a[href="/login"]),
-nav:has(a[href="/login"]) {
-    border-bottom-color: #d9ceff !important;
+.topbar {
+    border-bottom-color: #99f6e4 !important;
 }
+
+

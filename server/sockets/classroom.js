@@ -3,6 +3,13 @@
 const revise = new Map(); // student name -> [{ sentence, time }]
 
 function classroom(io) {
+    // tell the room how many students are in it
+    const sendPresence = (room) => {
+        const ids = [...(io.sockets.adapter.rooms.get(room) || [])];
+        const students = ids.filter((id) => io.sockets.sockets.get(id)?.data.role === "student").length;
+        io.to(room).emit("presence", { students });
+    };
+
     io.on("connection", (socket) => {
         const user = socket.user || {}; // set by socketAuth
 
@@ -15,6 +22,11 @@ function classroom(io) {
             socket.data.name = user.name || name || "Student";
             socket.data.role = user.role || role || "student";
             console.log(`join: ${socket.data.name} (${socket.data.role}) -> ${room}`);
+            sendPresence(room);
+        });
+
+        socket.on("disconnect", () => {
+            if (socket.data.room) sendPresence(socket.data.room);
         });
 
         // teacher sends a sentence to everyone in the room

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { words } from "../data/words";
 import { clipFiles, alphabetFiles } from "../data/clips";
 
@@ -59,7 +60,9 @@ export default function RecordPage() {
                 if (liveRef.current) liveRef.current.srcObject = stream;
             })
             .catch(() =>
-                setError("Camera blocked or not found. Allow the camera (lock icon in the address bar) and reload.")
+                setError(
+                    "Camera blocked or not found. Allow the camera (lock icon in the address bar) and reload."
+                )
             );
         return () => {
             clearTimers();
@@ -132,107 +135,309 @@ export default function RecordPage() {
     const doneCount = list.filter((w) => isDone(w.word)).length;
 
     return (
-        <div style={{ display: "flex", gap: 20, padding: 20, height: "100vh", boxSizing: "border-box" }}>
-            {/* word list */}
-            <div style={{ width: 240, overflowY: "auto" }}>
-                <h3>
-                    Clips {doneCount}/{list.length}
-                </h3>
-                {list.map((w, i) => (
-                    <div
-                        key={w.word}
-                        onClick={() => {
-                            discard();
-                            setIdx(i);
-                        }}
-                        style={{
-                            padding: "6px 10px",
-                            cursor: "pointer",
-                            borderRadius: 6,
-                            background: i === idx ? "#374151" : "transparent",
-                            color: isDone(w.word) ? "#4ade80" : "inherit",
-                        }}
+        <div className="bg-[#F8F9FF] text-[#0B1C30] min-h-screen flex flex-col font-sans">
+            {/* Classroom Top Bar */}
+            <header className="sticky top-0 z-30 bg-white border-b border-slate-300">
+                <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
+                    <div className="flex items-center gap-4">
+                        <Link to="/" className="flex items-center gap-2 shrink-0">
+                            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#005C55] text-white">
+                                <span
+                                    className="material-symbols-outlined text-xl"
+                                    style={{ fontVariationSettings: "'FILL' 1" }}
+                                    aria-hidden="true"
+                                >
+                                    sign_language
+                                </span>
+                            </span>
+                            <span className="font-bold text-xl text-[#0B1C30]">SignLearn</span>
+                        </Link>
+                        <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-[#E7F2FF] text-[#003351] text-xs font-semibold">
+                            Sign Recording Studio
+                        </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                        <Link
+                            to="/teacher"
+                            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EFF4FF] text-[#3E4947] hover:text-[#005C55] border border-slate-300 text-sm font-semibold transition-colors"
+                        >
+                            <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                                arrow_back
+                            </span>
+                            <span>Back to Studio</span>
+                        </Link>
+                        <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#CCFBF1] text-[#003733] text-sm font-semibold">
+                            <span
+                                className="material-symbols-outlined text-lg text-[#005C55]"
+                                style={{ fontVariationSettings: "'FILL' 1" }}
+                                aria-hidden="true"
+                            >
+                                videocam
+                            </span>
+                            <span>Record</span>
+                        </span>
+                    </div>
+                </div>
+            </header>
+
+            <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
+                {/* Page Title & Progress Summary */}
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div className="flex flex-col gap-1">
+                        <h1 className="text-3xl font-extrabold text-[#0B1C30]">
+                            Record ISL Signs
+                        </h1>
+                        <p className="text-sm text-[#3E4947]">
+                            Capture 4-second sign clips for the classroom library with a quick countdown.
+                        </p>
+                    </div>
+
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#DCFCE7] text-[#14532D] self-start sm:self-auto">
+                        <span
+                            className="material-symbols-outlined text-lg"
+                            style={{ fontVariationSettings: "'FILL' 1" }}
+                            aria-hidden="true"
+                        >
+                            check_circle
+                        </span>
+                        <span className="text-xs font-semibold tabular-nums">
+                            {doneCount} / {list.length} Clips Recorded
+                        </span>
+                    </div>
+                </div>
+
+                {/* 2-Column Studio Grid */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    {/* Left 4 Cols: Sign Queue Checklist */}
+                    <aside
+                        aria-label="Sign recording queue"
+                        className="lg:col-span-4 bg-white rounded-3xl p-4 sm:p-5 border border-slate-300 shadow-[0_8px_24px_-4px_rgba(11,28,48,0.06)] flex flex-col gap-3"
                     >
-                        {isDone(w.word) ? "✓ " : ""}
-                        {w.word}
-                        {w.isKeyword ? " ★" : ""}
-                    </div>
-                ))}
-            </div>
+                        <div className="flex items-center justify-between gap-2">
+                            <h2 className="text-lg font-bold text-[#0B1C30]">Sign Queue</h2>
+                            <span className="px-2.5 py-1 rounded-full bg-[#EFF4FF] text-[#3E4947] text-xs font-semibold tabular-nums">
+                                {doneCount}/{list.length}
+                            </span>
+                        </div>
 
-            {/* studio */}
-            <div style={{ flex: 1, maxWidth: 800 }}>
-                <h1 style={{ margin: 0 }}>{cur.word}</h1>
-                <p style={{ margin: "4px 0 12px", color: "#9ca3af" }}>{cur.meaning}</p>
-                <p style={{ color: "#fbbf24", margin: "0 0 12px" }}>
-                    Check this sign in the ISLRTC dictionary or with an ISL user before recording.
-                </p>
-                {error && <p style={{ color: "#f87171" }}>{error}</p>}
+                        <ul className="flex flex-col gap-1.5 max-h-[540px] overflow-y-auto pr-1">
+                            {list.map((w, i) => {
+                                const isActive = i === idx;
+                                const done = isDone(w.word);
+                                return (
+                                    <li key={w.word}>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                discard();
+                                                setIdx(i);
+                                            }}
+                                            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-colors ${isActive
+                                                    ? "bg-[#CCFBF1] border border-[#005C55] text-[#003733]"
+                                                    : "bg-[#EFF4FF] text-[#0B1C30] hover:border-[#005C55] border border-transparent"
+                                                }`}
+                                        >
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <span
+                                                    className={`material-symbols-outlined text-lg shrink-0 ${done ? "text-[#15803D]" : "text-[#005C55]"
+                                                        }`}
+                                                    style={{ fontVariationSettings: "'FILL' 1" }}
+                                                    aria-hidden="true"
+                                                >
+                                                    {done ? "check_circle" : "radio_button_checked"}
+                                                </span>
+                                                <span className="font-mono text-sm truncate">
+                                                    {w.word}
+                                                    {w.isKeyword ? " ★" : ""}
+                                                </span>
+                                            </div>
 
-                <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
-                    <div style={{ position: "relative", flex: 1 }}>
-                        <video
-                            ref={liveRef}
-                            autoPlay
-                            muted
-                            playsInline
-                            style={{
-                                width: "100%",
-                                borderRadius: 10,
-                                background: "#000",
-                                transform: "scaleX(-1)",
-                                display: phase === "review" ? "none" : "block",
-                            }}
-                        />
-                        {phase === "review" && url && (
-                            <video src={url} autoPlay loop muted playsInline style={{ width: "100%", borderRadius: 10 }} />
-                        )}
-                        {phase === "countdown" && (
-                            <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: 120, fontWeight: 700 }}>
-                                {count}
+                                            {isActive && (
+                                                <span className="px-2 py-0.5 rounded-full bg-[#005C55] text-white text-xs font-semibold shrink-0">
+                                                    Current
+                                                </span>
+                                            )}
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </aside>
+
+                    {/* Right 8 Cols: Webcam Recording Stage */}
+                    <section
+                        aria-label="Webcam recording stage"
+                        className="lg:col-span-8 bg-white rounded-3xl p-4 sm:p-6 border border-slate-300 shadow-[0_8px_24px_-4px_rgba(11,28,48,0.06)] flex flex-col gap-4"
+                    >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <span className="text-xs font-semibold text-[#3E4947]">
+                                        TARGET SIGN
+                                    </span>
+                                    <span className="px-3 py-1 rounded-xl bg-[#CCFBF1] text-[#003733] font-mono text-sm font-semibold">
+                                        {cur.word}
+                                    </span>
+                                </div>
+                                <p className="text-sm text-[#3E4947] mt-1">{cur.meaning}</p>
+                            </div>
+
+                            <span
+                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${phase === "recording"
+                                        ? "bg-[#FFDAD6] text-[#93000A]"
+                                        : "bg-[#DCFCE7] text-[#14532D]"
+                                    }`}
+                            >
+                                <span
+                                    className="material-symbols-outlined text-base"
+                                    style={{ fontVariationSettings: "'FILL' 1" }}
+                                    aria-hidden="true"
+                                >
+                                    videocam
+                                </span>
+                                <span>
+                                    {phase === "recording"
+                                        ? "Recording..."
+                                        : phase === "review"
+                                            ? "Review Clip"
+                                            : "Camera Ready"}
+                                </span>
+                            </span>
+                        </div>
+
+                        {/* ISLRTC Notice */}
+                        <div className="px-4 py-2.5 rounded-xl bg-[#FEF3C7] text-[#78350F] text-xs font-semibold flex items-center gap-2">
+                            <span className="material-symbols-outlined text-base" aria-hidden="true">
+                                info
+                            </span>
+                            <span>
+                                Check this sign in the ISLRTC dictionary or with an ISL user before recording.
+                            </span>
+                        </div>
+
+                        {error && (
+                            <div className="px-4 py-3 rounded-xl bg-[#FFDAD6] text-[#93000A] text-sm font-semibold">
+                                {error}
                             </div>
                         )}
-                        {phase === "recording" && (
-                            <div style={{ position: "absolute", top: 12, left: 12, background: "#dc2626", padding: "4px 10px", borderRadius: 6 }}>
-                                ● REC
+
+                        {/* Video Feed + Optional Reference Image */}
+                        <div className="flex flex-col sm:flex-row gap-4 items-start">
+                            <div className="relative flex-1 w-full rounded-2xl overflow-hidden border border-slate-300 bg-[#0B1C30]">
+                                <video
+                                    ref={liveRef}
+                                    autoPlay
+                                    muted
+                                    playsInline
+                                    className="w-full aspect-video object-cover"
+                                    style={{
+                                        transform: "scaleX(-1)",
+                                        display: phase === "review" ? "none" : "block",
+                                    }}
+                                />
+                                {phase === "review" && url && (
+                                    <video
+                                        src={url}
+                                        autoPlay
+                                        loop
+                                        muted
+                                        playsInline
+                                        className="w-full aspect-video object-cover"
+                                    />
+                                )}
+                                {phase === "countdown" && (
+                                    <div className="absolute inset-0 grid place-items-center bg-[#0B1C30]/50 text-white text-8xl font-extrabold tabular-nums">
+                                        {count}
+                                    </div>
+                                )}
+                                {phase === "recording" && (
+                                    <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#BA1A1A] text-white text-xs font-semibold flex items-center gap-1.5">
+                                        <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                                        <span>REC</span>
+                                    </div>
+                                )}
                             </div>
-                        )}
-                    </div>
-                    {cur.image && (
-                        <img src={`/signs/images/${cur.image}`} alt={cur.word} style={{ width: 160, borderRadius: 10 }} />
-                    )}
-                </div>
 
-                <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
-                    {(phase === "idle" || phase === "review") && (
-                        <button onClick={begin} style={btn("#2563eb")}>
-                            {phase === "review" ? "Retake" : "Record (3-2-1)"}
-                        </button>
-                    )}
-                    {phase === "recording" && (
-                        <button onClick={stop} style={btn("#dc2626")}>Stop</button>
-                    )}
-                    {phase === "review" && (
-                        <button onClick={save} style={btn("#16a34a")}>Save {cur.word}.webm and next</button>
-                    )}
-                    <button onClick={goNext} style={btn("#4b5563")}>Skip</button>
-                </div>
+                            {cur.image && (
+                                <div className="w-full sm:w-40 shrink-0 rounded-2xl overflow-hidden border border-slate-300 bg-[#EFF4FF] p-2 flex flex-col gap-1.5">
+                                    <img
+                                        src={`/signs/images/${cur.image}`}
+                                        alt={cur.word}
+                                        className="w-full rounded-xl object-cover"
+                                    />
+                                    <span className="text-[11px] font-semibold text-center text-[#3E4947]">
+                                        Reference
+                                    </span>
+                                </div>
+                            )}
+                        </div>
 
-                <p style={{ color: "#9ca3af", marginTop: 14 }}>
-                    Stand back so your head to waist and both hands are in frame, with a plain background and light on your face.
-                    Start in a resting pose, sign once, and hold the end for a second.
-                </p>
-            </div>
+                        {/* Action Controls */}
+                        <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                                {(phase === "idle" || phase === "review") && (
+                                    <button
+                                        type="button"
+                                        onClick={begin}
+                                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#005C55] text-white text-sm font-semibold shadow-sm hover:bg-[#0F766E] transition-colors"
+                                    >
+                                        <span
+                                            className="material-symbols-outlined text-lg"
+                                            style={{ fontVariationSettings: "'FILL' 1" }}
+                                            aria-hidden="true"
+                                        >
+                                            fiber_manual_record
+                                        </span>
+                                        <span>{phase === "review" ? "Retake" : "Record (3-2-1)"}</span>
+                                    </button>
+                                )}
+
+                                {phase === "recording" && (
+                                    <button
+                                        type="button"
+                                        onClick={stop}
+                                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#BA1A1A] text-white text-sm font-semibold shadow-sm hover:opacity-90 transition-opacity"
+                                    >
+                                        <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                                            stop
+                                        </span>
+                                        <span>Stop</span>
+                                    </button>
+                                )}
+
+                                {phase === "review" && (
+                                    <button
+                                        type="button"
+                                        onClick={save}
+                                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#15803D] text-white text-sm font-semibold shadow-sm hover:opacity-90 transition-opacity"
+                                    >
+                                        <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                                            download
+                                        </span>
+                                        <span>Save {cur.word}.webm &amp; Next</span>
+                                    </button>
+                                )}
+
+                                <button
+                                    type="button"
+                                    onClick={goNext}
+                                    className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-[#EFF4FF] text-[#0B1C30] border border-slate-300 hover:border-[#005C55] text-sm font-semibold transition-colors"
+                                >
+                                    <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                                        skip_next
+                                    </span>
+                                    <span>Skip</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <p className="text-xs text-[#3E4947] border-t border-slate-200 pt-3">
+                            Stand back so your head to waist and both hands are in frame, with a plain background and light on your face. Start in a resting pose, sign once, and hold the end for a second.
+                        </p>
+                    </section>
+                </div>
+            </main>
         </div>
     );
 }
-
-const btn = (bg) => ({
-    background: bg,
-    color: "white",
-    border: "none",
-    padding: "12px 18px",
-    fontSize: 17,
-    borderRadius: 8,
-    cursor: "pointer",
-});

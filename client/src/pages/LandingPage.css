@@ -1,0 +1,130 @@
+html:has(.lp-root) {
+    scroll-behavior: smooth;
+}
+
+.lp-root section[id] {
+    scroll-margin-top: 64px;
+}
+
+/* shared animation timing */
+.lp-root .lp-reveal,
+.lp-root .lp-card,
+.lp-root .lp-btn {
+    transition: opacity .6s ease, transform .6s ease, translate .25s ease,
+        box-shadow .25s ease, background-color .25s ease, color .25s ease;
+}
+
+/* fade and slide up on scroll */
+.lp-root .lp-reveal {
+    opacity: 0;
+    transform: translateY(32px);
+}
+
+.lp-root .lp-reveal.lp-in {
+    opacity: 1;
+    transform: none;
+}
+
+/* cards and buttons lift on hover */
+.lp-root .lp-card:hover {
+    translate: 0 -8px;
+    box-shadow: 0 18px 36px -12px rgba(0, 92, 85, .28);
+}
+
+.lp-root .lp-btn:hover {
+    translate: 0 -2px;
+    box-shadow: 0 8px 18px -6px rgba(0, 92, 85, .4);
+}
+
+.lp-root .lp-btn:active {
+    translate: 0 0;
+}
+
+/* arrow slides on "Start teaching" and "Join class" */
+.lp-root article .lp-btn:hover {
+    box-shadow: none;
+}
+
+.lp-root article .lp-btn span:last-child {
+    transition: translate .25s ease;
+}
+
+.lp-root article .lp-btn:hover span:last-child {
+    translate: 6px 0;
+}
+
+/* photos zoom */
+.lp-root .lp-zoom {
+    transition: scale .5s ease;
+}
+
+.lp-root .lp-card:hover .lp-zoom {
+    scale: 1.05;
+}
+
+/* underline grows under menu links */
+.lp-root .lp-link {
+    padding-bottom: 4px;
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat;
+    transition: background-size .25s ease, color .25s ease;
+}
+
+.lp-root .lp-link:hover {
+    background-size: 100% 2px;
+}
+
+/* for people who turn animations off */
+@media (prefers-reduced-motion: reduce) {
+    html:has(.lp-root) {
+        scroll-behavior: auto;
+    }
+
+    .lp-root * {
+        transition: none !important;
+    }
+
+    .lp-root .lp-reveal {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* text appears line by line */
+@keyframes lp-rise {
+    from {
+        opacity: 0;
+        translate: 0 24px;
+    }
+}
+
+.lp-root .lp-reveal.lp-in>* {
+    animation: lp-rise .7s ease backwards;
+}
+
+.lp-root .lp-reveal.lp-in> :nth-child(2) {
+    animation-delay: .15s;
+}
+
+.lp-root .lp-reveal.lp-in> :nth-child(3) {
+    animation-delay: .3s;
+}
+
+.lp-root .lp-reveal.lp-in> :nth-child(4) {
+    animation-delay: .45s;
+}
+
+.lp-root .lp-reveal.lp-in> :nth-child(5) {
+    animation-delay: .6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lp-root .lp-reveal.lp-in>* {
+        animation: none;
+    }
+}
+
+/* keep her head in the Namaste card */
+.lp-root img[src*="sign_namaste"] {
+    object-position: top;
+    transform-origin: top;
+}
